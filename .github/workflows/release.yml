@@ -21,7 +21,11 @@ jobs:
       - run: ruff check .
       - run: ruff format --check .
       - run: pytest
-      - run: pyinstaller --noconfirm --onefile --windowed --name RuneTracker --icon src/rune_tracker/data/icon.ico --paths src --collect-data rune_tracker src/rune_tracker/__main__.py
+      # Antivirus tools often flag PyInstaller's ready-made launcher, so compile our own.
+      - run: pip install --force-reinstall --no-deps --no-cache-dir --no-binary pyinstaller pyinstaller
+        env:
+          PYINSTALLER_COMPILE_BOOTLOADER: "1"
+      - run: python scripts/build_exe.py $env:GITHUB_REF_NAME.TrimStart("v")
       - run: gh release create $env:GITHUB_REF_NAME dist/RuneTracker.exe --title "Rune Tracker $env:GITHUB_REF_NAME" --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}
