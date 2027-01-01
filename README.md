@@ -14,6 +14,23 @@ and run it. It needs Windows, but not Python, and there is nothing to install.
 The file isn't code-signed, so Windows may warn that the publisher is unknown. To run it
 anyway, choose **More info**, then **Run anyway**.
 
+## Is it safe?
+
+Yes. All of the code is in this repository, and GitHub builds `RuneTracker.exe` from it using
+[this workflow](.github/workflows/release.yml). You can see every build under
+[Actions](https://github.com/kennyxia12/ge-rune-tracker/actions).
+
+The app doesn't connect to the internet. It saves only your settings, current runes and
+the overlay's position, in `%APPDATA%\RuneTracker`.
+
+In the [VirusTotal scan of v0.1.1](https://www.virustotal.com/gui/file/78cb7b60a90bc814f4d5044d65992f01df7ec67ae18d921284e0498052ebb7ba),
+2 of 70 scanners (Bkav Pro and SecureAge) flagged the file. These are false alarms. The app is
+packaged with PyInstaller, which puts Python and the app into one file that unpacks itself when
+it runs. Some malware is packaged the same way, so new, unsigned apps like this one sometimes
+get flagged.
+
+If you'd rather not run the `.exe`, you can [run the code yourself](#develop).
+
 ## Use it
 
 Run the game in windowed fullscreen.
