@@ -8,26 +8,30 @@ screen, and it sends no input to the game.
 
 ## Download
 
-Download [RuneTracker.exe](https://github.com/kennyxia12/ge-rune-tracker/releases/latest/download/RuneTracker.exe)
-and run it. It needs Windows, but not Python, and there is nothing to install.
+1. Download [RuneTracker.zip](https://github.com/kennyxia12/ge-rune-tracker/releases/latest/download/RuneTracker.zip).
+2. Right-click it and choose **Extract All**.
+3. Open the `RuneTracker` folder and run `RuneTracker.exe`. Keep it in that folder, because it
+   needs the files next to it.
 
-The file isn't code-signed, so Windows may warn that the publisher is unknown. To run it
+It needs Windows, but not Python.
+
+The app isn't code-signed, so Windows may warn that the publisher is unknown. To run it
 anyway, choose **More info**, then **Run anyway**.
 
 ## Is it safe?
 
-Yes. All of the code is in this repository, and GitHub builds `RuneTracker.exe` from it using
+Yes. All of the code is in this repository, and GitHub builds the download from it using
 [this workflow](.github/workflows/release.yml). You can see every build under
 [Actions](https://github.com/kennyxia12/ge-rune-tracker/actions).
 
 The app doesn't connect to the internet. It saves only your settings, current runes and
 the overlay's position, in `%APPDATA%\RuneTracker`.
 
-In the [VirusTotal scan of v0.1.1](https://www.virustotal.com/gui/file/78cb7b60a90bc814f4d5044d65992f01df7ec67ae18d921284e0498052ebb7ba),
-2 of 70 scanners (Bkav Pro and SecureAge) flagged the file. These are false alarms. The app is
-packaged with PyInstaller, which puts Python and the app into one file that unpacks itself when
-it runs. Some malware is packaged the same way, so new, unsigned apps like this one sometimes
-get flagged.
+Antivirus tools sometimes flag new, unsigned apps like this one by mistake. Windows Defender
+flagged v0.2.0, which was a single `.exe` that unpacked itself when it ran. Some malware is
+packaged the same way. Since v0.2.1 the app comes as a normal folder instead. If your antivirus
+flags a newer version, please
+[open an issue](https://github.com/kennyxia12/ge-rune-tracker/issues).
 
 If you'd rather not run the `.exe`, you can run the code yourself.
 
@@ -129,11 +133,11 @@ run the checks:
 ```
 
 To publish a new version, push a version tag. GitHub Actions then tests the code, builds
-`RuneTracker.exe` and adds it to a new release.
+`RuneTracker.zip` and adds it to a draft release. Scan the zip, then publish the draft.
 
 ```powershell
-git tag v0.2.0
-git push origin v0.2.0
+git tag v0.3.0
+git push origin v0.3.0
 ```
 
 ## License

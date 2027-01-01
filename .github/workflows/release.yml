@@ -1,4 +1,5 @@
-# Pushing a version tag such as v0.1.0 tests the code, builds the .exe and publishes it.
+# Pushing a version tag such as v0.2.1 tests the code, builds the app and drafts a release.
+# The draft stays private until it has been scanned for false alarms and published by hand.
 name: Release
 
 on:
@@ -26,6 +27,6 @@ jobs:
         env:
           PYINSTALLER_COMPILE_BOOTLOADER: "1"
       - run: python scripts/build_exe.py $env:GITHUB_REF_NAME.TrimStart("v")
-      - run: gh release create $env:GITHUB_REF_NAME dist/RuneTracker.exe --title "Rune Tracker $env:GITHUB_REF_NAME" --generate-notes
+      - run: gh release create $env:GITHUB_REF_NAME dist/RuneTracker.zip --draft --title "Rune Tracker $env:GITHUB_REF_NAME" --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}
