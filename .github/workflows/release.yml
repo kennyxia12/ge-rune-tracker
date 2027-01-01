@@ -1,0 +1,27 @@
+# Pushing a version tag such as v0.1.0 tests the code, builds the .exe and publishes it.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write # Needed to create the release.
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: pip install -e ".[dev]"
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: pytest
+      - run: pyinstaller --noconfirm --onefile --windowed --name RuneTracker --icon src/rune_tracker/data/icon.ico --paths src --collect-data rune_tracker src/rune_tracker/__main__.py
+      - run: gh release create $env:GITHUB_REF_NAME dist/RuneTracker.exe --title "Rune Tracker $env:GITHUB_REF_NAME" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

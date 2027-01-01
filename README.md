@@ -1,0 +1,97 @@
+# Rune Tracker
+
+A small always-on-top overlay for Path of Exile 2. It tracks which runes are propagating
+during a Grand Expedition and suggests which ones to look for next.
+
+Tracking is manual: you click the runes. The app does not read the game's memory or
+screen, and it sends no input to the game.
+
+## Download
+
+Download [RuneTracker.exe](https://github.com/kennyxia12/ge-rune-tracker/releases/latest/download/RuneTracker.exe)
+and run it. It needs Windows, but not Python, and there is nothing to install.
+
+The file isn't code-signed, so Windows may warn that the publisher is unknown. To run it
+anyway, choose **More info**, then **Run anyway**.
+
+## Use it
+
+Run the game in windowed fullscreen.
+
+- Click a rune when it propagates. Click it again to remove it.
+- **New map** clears the runes. **Undo** reverts any change, including New map.
+- Drag the top bar to move the overlay. **–** shrinks it to a button and **×** quits.
+- `Ctrl+R` shows or hides the overlay.
+- Hover over a rune for details. An asterisk means it has a note.
+
+## Settings
+
+Click **⚙** to change the show/hide hotkey and choose which sections appear. The hotkey can
+be `F1`-`F24`, or a letter or digit with `Ctrl`, `Alt` or `Win`. While the app runs, no other
+program receives that key combination.
+
+## Change the runes
+
+Download [`runes.json`](src/rune_tracker/data/runes.json), put it in the same folder as
+`RuneTracker.exe`, edit it and restart the app. Tiers are opinions, not game facts. To add a rune, copy this into the `runes` list:
+
+```json
+{
+  "name": "Example",
+  "tier": "B",
+  "color": "purple",
+  "effect": "what it does",
+  "notes": "",
+  "verified": false
+}
+```
+
+- `tier` is `SS`, `S`, `A`, `B` or `C`, and `color` is `gold`, `purple` or `blue`.
+- `verified` says whether the effect has been confirmed in game.
+- `priority` sets the order within a tier. Runes it leaves out come last and
+  count as equal, so they simply appear in file order. A tier works this way.
+
+If the file has a mistake, the app says what is wrong when it starts.
+
+## How it works
+
+| Part | Job |
+| --- | --- |
+| `core/catalog.py` | Loads and validates the rune file, and sorts it best rune first |
+| `core/tracker.py` | Holds the set of active runes and the undo history |
+| `core/recommend.py` | Picks the first missing runes and counts core progress |
+| `storage.py` | Saves state and reads settings in `%APPDATA%\RuneTracker` |
+| `ui/overlay.py` | Draws the window and passes clicks to the tracker |
+| `ui/placement.py` | Dragging, and staying on screen when the size changes |
+| `ui/settings_dialog.py` | The settings window |
+| `ui/hotkey.py` | Registers the global hotkey with Windows |
+| `app.py` | Connects the parts |
+
+`core` never imports Qt, and a test enforces that. After each click the window redraws
+itself from the tracker, so the two can't disagree.
+
+## Develop
+
+Needs Python 3.12 or newer.
+
+```powershell
+python -m venv .venv
+.venv\Scripts\pip install -e ".[dev]"
+.venv\Scripts\rune-tracker
+```
+
+Run from source, the app reads `src/rune_tracker/data/runes.json`. To run the checks:
+
+```powershell
+.venv\Scripts\pytest
+.venv\Scripts\ruff check .
+.venv\Scripts\ruff format --check .
+```
+
+To publish a new version, push a version tag. GitHub Actions then tests the code, builds
+`RuneTracker.exe` and adds it to a new release.
+
+```powershell
+git tag v0.2.0
+git push origin v0.2.0
+```

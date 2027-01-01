@@ -1,0 +1,67 @@
+{
+  "priority": {
+    "S": ["Power", "Death", "Bond"]
+  },
+  "runes": [
+    {
+      "name": "Opulent",
+      "tier": "SS",
+      "color": "gold",
+      "effect": "Increases monster rarity",
+      "notes": "",
+      "verified": false
+    },
+    {
+      "name": "Power",
+      "tier": "S",
+      "color": "purple",
+      "effect": "Upgrades all other runes on the Remnant to stronger versions",
+      "notes": "",
+      "verified": false
+    },
+    {
+      "name": "Death",
+      "tier": "S",
+      "color": "purple",
+      "effect": "Slain monsters may merge into stronger monsters",
+      "notes": "",
+      "verified": false
+    },
+    {
+      "name": "Bond",
+      "tier": "S",
+      "color": "purple",
+      "effect": "More rare monsters spawn, rares have more modifiers, and a dying rare may transfer a modifier",
+      "notes": "Caution: some players have reported bugs with this rune.",
+      "verified": false
+    },
+    {
+      "name": "Time",
+      "tier": "A",
+      "color": "purple",
+      "effect": "Slain monsters may respawn at a higher rarity",
+      "notes": "",
+      "verified": false
+    },
+    {
+      "name": "Oath",
+      "tier": "A",
+      "color": "purple",
+      "effect": "May spawn a monster that summons allies",
+      "notes": "",
+      "verified": false
+    },
+    {
+      "name": "Rebirth",
+      "tier": "A",
+      "color": "blue",
+      "effect": "Monsters have a chance to revive on death",
+      "notes": "The only blue rune in the top tiers.",
+      "verified": false
+    }
+  ],
+  "tips": [
+    "Remnants with 3-5 runes that only offer B tier or lower: consider rerolling.",
+    "Final Remnant: an 8-9 rune Remnant with Opulent is a good place to end, even if Opulent doesn't propagate from it."
+  ]
+}
