@@ -65,6 +65,9 @@ class SettingsDialog(QDialog):
         self._apply = apply
 
         self._hotkey = HotkeyEdit(settings.hotkey)
+        self._only_in_game = QCheckBox(
+            "Only while Path of Exile 2 is focused", checked=settings.hotkey_only_in_game
+        )
         self._extra_tiers = QCheckBox("B and C tiers", checked=settings.show_extra_tiers)
         self._recommendations = QCheckBox("Look for next", checked=settings.show_recommendations)
         self._tips = QCheckBox("Strategy tips", checked=settings.show_tips)
@@ -81,6 +84,7 @@ class SettingsDialog(QDialog):
             QLabel("Show/hide hotkey", objectName="title"),
             self._hotkey,
             QLabel("Click the box, then press the keys you want.", objectName="muted"),
+            self._only_in_game,
             QLabel("Sections to show", objectName="title"),
             self._extra_tiers,
             self._recommendations,
@@ -94,6 +98,7 @@ class SettingsDialog(QDialog):
     def _save(self) -> None:
         settings = Settings(
             hotkey=self._hotkey.text(),
+            hotkey_only_in_game=self._only_in_game.isChecked(),
             show_extra_tiers=self._extra_tiers.isChecked(),
             show_recommendations=self._recommendations.isChecked(),
             show_tips=self._tips.isChecked(),

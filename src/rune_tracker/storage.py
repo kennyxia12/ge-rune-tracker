@@ -19,6 +19,7 @@ log = logging.getLogger(__name__)
 @dataclass(frozen=True)
 class Settings:
     hotkey: str = DEFAULT_HOTKEY
+    hotkey_only_in_game: bool = True
     show_extra_tiers: bool = True
     show_recommendations: bool = True
     show_tips: bool = True

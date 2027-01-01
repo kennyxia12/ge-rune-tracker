@@ -18,6 +18,7 @@ from rune_tracker.storage import (
     save_settings,
     save_state,
 )
+from rune_tracker.ui.game_focus import GameFocus
 from rune_tracker.ui.hotkey import GlobalHotkey
 from rune_tracker.ui.overlay import OverlayWindow
 from rune_tracker.ui.settings_dialog import SettingsDialog
@@ -52,23 +53,26 @@ class Controller:
 
         self._hotkey = GlobalHotkey()
         self._hotkey.pressed.connect(self.window.toggle_visible)
+        self._settings_open = False
+        self._game_focus = GameFocus()
+        self._game_focus.changed.connect(self._update_hotkey)
 
         self._settings = Settings()
-        settings_error = ""
+        self._settings_error = ""
         try:
             self._settings = load_settings(self._settings_path)
         except (OSError, ValueError) as error:
-            settings_error = f"Using default settings: {error}"
+            self._settings_error = f"Using default settings: {error}"
         self.window.apply_settings(self._settings)
-        self._register_hotkey()
-        if settings_error:
-            self.window.set_warning(settings_error)
+        self.window.set_warning(self._settings_error)
+        self._update_hotkey()
 
     def open_settings(self) -> None:
-        # Otherwise pressing the current hotkey in the dialog would hide the overlay.
-        self._hotkey.unregister()
+        self._settings_open = True
+        self._update_hotkey()
         SettingsDialog(self._settings, self._apply_settings).exec()
-        self._register_hotkey()
+        self._settings_open = False
+        self._update_hotkey()
 
     def close(self) -> None:
         self._hotkey.unregister()
@@ -81,14 +85,20 @@ class Controller:
             self._hotkey.register(settings.hotkey)
         save_settings(self._settings_path, settings)
         self._settings = settings
+        self._settings_error = ""
         self.window.apply_settings(settings)
 
-    def _register_hotkey(self) -> None:
-        """The tracker is still useful without a hotkey, so failing is only a warning."""
+    def _update_hotkey(self) -> None:
+        """Hold the hotkey only when it should work, so other programs can use it too."""
+        # While settings is open, pressing the current hotkey must not hide the overlay.
+        in_use = self._game_focus.is_focused or not self._settings.hotkey_only_in_game
+        if self._settings_open or not in_use:
+            self._hotkey.unregister()
+            return
         try:
             self._hotkey.register(self._settings.hotkey)
-            self.window.set_warning("")
-        except ValueError as error:
+            self.window.set_warning(self._settings_error)
+        except ValueError as error:  # The tracker is still useful without a hotkey.
             self.window.set_warning(f"Hotkey off: {error}")
 
     def _save_state(self) -> None:
@@ -106,7 +116,9 @@ def main() -> int:
     lock = QLockFile(str(folder / "app.lock"))
     if not lock.tryLock(0):
         QMessageBox.information(
-            None, "Rune Tracker", "Rune Tracker is already running. Use your hotkey to show it."
+            None,
+            "Rune Tracker",
+            "Rune Tracker is already running. If it is hidden, press your hotkey in the game.",
         )
         return 1
 

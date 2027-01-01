@@ -29,7 +29,29 @@ packaged with PyInstaller, which puts Python and the app into one file that unpa
 it runs. Some malware is packaged the same way, so new, unsigned apps like this one sometimes
 get flagged.
 
-If you'd rather not run the `.exe`, you can [run the code yourself](#develop).
+If you'd rather not run the `.exe`, you can run the code yourself.
+
+## Run it from the code
+
+1. Install [Python](https://www.python.org/downloads/) 3.12 or newer.
+2. [Download the code](https://github.com/kennyxia12/ge-rune-tracker/archive/refs/heads/main.zip)
+   and unzip it.
+3. Open the unzipped folder, the one with `README.md` in it. Right-click an empty space and
+   choose **Open in Terminal**.
+4. Run these commands. You only need to do this once.
+
+   ```powershell
+   python -m venv .venv
+   .venv\Scripts\pip install -e .
+   ```
+
+5. Start the app. Next time, this is the only step you need.
+
+   ```powershell
+   .venv\Scripts\rune-tracker
+   ```
+
+If you move the folder, delete the `.venv` folder inside it and repeat step 4.
 
 ## Use it
 
@@ -38,19 +60,25 @@ Run the game in windowed fullscreen.
 - Click a rune when it propagates. Click it again to remove it.
 - **New map** clears the runes. **Undo** reverts any change, including New map.
 - Drag the top bar to move the overlay. **–** shrinks it to a button and **×** quits.
-- `Ctrl+R` shows or hides the overlay.
+- `Ctrl+R` shows or hides the overlay while the game is focused.
 - Hover over a rune for details. An asterisk means it has a note.
 
 ## Settings
 
 Click **⚙** to change the show/hide hotkey and choose which sections appear. The hotkey can
-be `F1`-`F24`, or a letter or digit with `Ctrl`, `Alt` or `Win`. While the app runs, no other
-program receives that key combination.
+be `F1`-`F24`, or a letter or digit with `Ctrl`, `Alt` or `Win`.
+
+The hotkey works only while Path of Exile 2 is focused, so other programs can use the same
+keys. You can turn that off in settings. The hotkey then works everywhere, and no other program
+receives those keys while the app runs.
 
 ## Change the runes
 
 Download [`runes.json`](src/rune_tracker/data/runes.json), put it in the same folder as
-`RuneTracker.exe`, edit it and restart the app. Tiers are opinions, not game facts. To add a rune, copy this into the `runes` list:
+`RuneTracker.exe`, edit it and restart the app. If you run the app from the code, edit
+`src/rune_tracker/data/runes.json` instead.
+
+Tiers are opinions, not game facts. To add a rune, copy this into the `runes` list:
 
 ```json
 {
@@ -82,6 +110,7 @@ If the file has a mistake, the app says what is wrong when it starts.
 | `ui/placement.py` | Dragging, and staying on screen when the size changes |
 | `ui/settings_dialog.py` | The settings window |
 | `ui/hotkey.py` | Registers the global hotkey with Windows |
+| `ui/game_focus.py` | Notices when the game gains or loses focus |
 | `app.py` | Connects the parts |
 
 `core` never imports Qt, and a test enforces that. After each click the window redraws
@@ -89,17 +118,11 @@ itself from the tracker, so the two can't disagree.
 
 ## Develop
 
-Needs Python 3.12 or newer.
+Follow [Run it from the code](#run-it-from-the-code), then install the development tools and
+run the checks:
 
 ```powershell
-python -m venv .venv
 .venv\Scripts\pip install -e ".[dev]"
-.venv\Scripts\rune-tracker
-```
-
-Run from source, the app reads `src/rune_tracker/data/runes.json`. To run the checks:
-
-```powershell
 .venv\Scripts\pytest
 .venv\Scripts\ruff check .
 .venv\Scripts\ruff format --check .
